@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, Rectangle, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
-import { CULORI_MODEL, NUME_STRATEGIE, SCALA_INCARCARE, culoareIncarcare, eticheta, useDate, nr } from "../data.js";
+import { CULORI_MODEL, NUME_STRATEGIE, SCALA_INCARCARE, culoareIncarcare, eticheta, useDate, useIngust, nr } from "../data.js";
 import { decizii, stareAnterioara } from "../lib/strategii.js";
 import { evalueaza } from "../lib/simulare.js";
 
@@ -33,6 +33,7 @@ export default function Harta() {
   }, [ruleaza, T]);
 
   const ora = evaluare.ore[t];
+  const ingust = useIngust();
   const centru = [(retea.limite[0][0] + retea.limite[1][0]) / 2, (retea.limite[0][1] + retea.limite[1][1]) / 2];
   const cel = selectata != null ? retea.celule[selectata] : null;
 
@@ -47,7 +48,7 @@ export default function Harta() {
       <div className="grila-harta">
         <div>
           <div className="harta">
-            <MapContainer center={centru} zoom={13} style={{ height: "100%" }} scrollWheelZoom={false}>
+            <MapContainer center={centru} zoom={ingust ? 12 : 13} style={{ height: "100%" }} scrollWheelZoom={false}>
               <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
               <UrmaresteZoom onZoom={setZoom} />

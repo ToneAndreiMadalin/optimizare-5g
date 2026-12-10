@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { Brush, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CULORI_MODEL, NUME_MODEL, eticheta, useDate, nr } from "../data.js";
+import { CULORI_MODEL, NUME_MODEL, eticheta, useDate, useIngust, nr } from "../data.js";
 
 const MODELE = ["naiv", "medie", "arima", "lstm", "gnn"];
 
 export default function Predictie() {
   const { retea, serii } = useDate();
+  const ingust = useIngust();
   const [celula, setCelula] = useState("total");
   const [vizibile, setVizibile] = useState({ lstm: true, gnn: true, arima: false, naiv: false, medie: false });
 
@@ -54,13 +55,13 @@ export default function Predictie() {
         </div>
       </div>
       <div className="card">
-        <ResponsiveContainer width="100%" height={420}>
-          <LineChart data={date} margin={{ top: 10, right: 20, left: 10, bottom: 10 }}>
+        <ResponsiveContainer width="100%" height={ingust ? 360 : 420}>
+          <LineChart data={date} margin={{ top: 10, right: ingust ? 12 : 20, left: ingust ? 0 : 10, bottom: 10 }}>
             <CartesianGrid stroke="#eef1f4" />
-            <XAxis dataKey="eticheta" minTickGap={60} tick={{ fontSize: 12 }} />
-            <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => nr(v)} label={{ value: unitate, angle: -90, position: "insideLeft", fontSize: 12, dy: 90 }} />
+            <XAxis dataKey="eticheta" minTickGap={ingust ? 30 : 60} tick={{ fontSize: 12 }} />
+            <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => nr(v)} width={ingust ? 48 : 60} label={ingust ? undefined : { value: unitate, angle: -90, position: "insideLeft", fontSize: 12, dy: 90 }} />
             <Tooltip formatter={(v) => `${nr(v, 1)}%`} />
-            <Legend />
+            <Legend wrapperStyle={{ paddingTop: ingust ? 6 : 0 }} />
             <Line isAnimationActive={false} dataKey="real" name="Trafic real" stroke={CULORI_MODEL.real} dot={false} strokeWidth={2} />
             {MODELE.filter((m) => vizibile[m]).map((m) => (
               <Line isAnimationActive={false} key={m} dataKey={m} name={NUME_MODEL[m]} stroke={CULORI_MODEL[m]} dot={false} strokeWidth={1.6} strokeDasharray="5 3" />

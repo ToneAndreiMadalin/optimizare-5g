@@ -29,8 +29,19 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .card h3 { margin: 0 0 10px; font-size: 15px; }
 .grila-harta { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
 .grila-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 960px) { .grila-harta, .grila-2 { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .grila-harta, .grila-2 { grid-template-columns: minmax(0, 1fr); } }
+.tabel-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* telefon */
+@media (max-width: 600px) {
+  .bara { padding: 10px 12px; gap: 8px; }
+  nav button { padding: 7px 10px; }
+  main { padding: 14px 12px 24px; }
+  .card { padding: 12px; }
+  .kpi strong { font-size: 19px; }
+  th, td { padding: 7px 6px; }
+}
 .harta { height: 600px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+@media (max-width: 600px) { .harta { height: 420px; } }
 .coloana { display: flex; flex-direction: column; gap: 12px; }
 
 .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

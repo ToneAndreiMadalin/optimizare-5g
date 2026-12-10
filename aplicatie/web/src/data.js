@@ -18,6 +18,19 @@ export function useIncarcaDate() {
 }
 
 // numere in format romanesc: virgula zecimala si spatiu intre grupele de mii (ca in lucrare): 18,1 · 3 666
+// true pe ecrane inguste (telefon): graficele folosesc mai putine etichete
+export function useIngust(latime = 600) {
+  const interogare = `(max-width: ${latime}px)`;
+  const [ingust, setIngust] = useState(() => window.matchMedia(interogare).matches);
+  useEffect(() => {
+    const m = window.matchMedia(interogare);
+    const f = () => setIngust(m.matches);
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, [interogare]);
+  return ingust;
+}
+
 export function nr(v, zecimale = 0) {
   const [int, fr] = Math.abs(v).toFixed(zecimale).split(".");
   const semn = v < 0 && Number(Math.abs(v).toFixed(zecimale)) !== 0 ? "−" : "";
