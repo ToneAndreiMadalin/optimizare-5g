@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, Rectangle, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
+import Termen, { GLOSAR, TERMEN_STRATEGIE } from "../Termen.jsx";
 import { CULORI_MODEL, NUME_STRATEGIE, SCALA_INCARCARE, culoareIncarcare, eticheta, useDate, useIngust, nr } from "../data.js";
 import { decizii, stareAnterioara } from "../lib/strategii.js";
 import { evalueaza } from "../lib/simulare.js";
@@ -92,12 +93,12 @@ export default function Harta() {
               <input type="range" min={0} max={T - 1} value={t} onChange={(e) => setT(+e.target.value)} style={{ flex: 1 }} />
             </div>
             <div className="legenda" style={{ marginTop: 8 }}>
-              <span>încărcare 0%</span>
+              <span><Termen k="incarcare">încărcare</Termen> 0%</span>
               <span className="scala">{SCALA_INCARCARE.map((c) => <i key={c} style={{ background: c }} />)}</span>
               <span>100%</span>
-              <span><i style={{ background: "#c0392b" }} />peste capacitate</span>
-              <span><i style={{ background: "#b9c2cb" }} />celulă în repaus</span>
-              <span><i style={{ border: "2px dashed #1f5f99" }} />celulă de acoperire</span>
+              <span><i style={{ background: "#c0392b" }} /><Termen k="peste_capacitate">peste capacitate</Termen></span>
+              <span><i style={{ background: "#b9c2cb" }} /><Termen k="repaus">celulă în repaus</Termen></span>
+              <span><i style={{ border: "2px dashed #1f5f99" }} /><Termen k="acoperire">celulă de acoperire</Termen></span>
             </div>
             <p className="nota" style={{ marginTop: 6 }}>
               {detaliat
@@ -115,23 +116,24 @@ export default function Harta() {
                 <option key={s} value={s}>{NUME_STRATEGIE[s]}</option>
               ))}
             </select>
+            <p className="nota" style={{ margin: 0 }}>{GLOSAR[TERMEN_STRATEGIE[strategie]][1]}</p>
           </div>
           <div className="card">
             <h3>În ora selectată</h3>
             <div className="kpis">
-              <div className="kpi"><small>Celule în repaus</small><strong>{ora.repaus} / {retea.celule.length}</strong></div>
-              <div className="kpi verde"><small>Economie în această oră</small><strong>{nr((1 - ora.putere / ora.ref) * 100, 1)}%</strong></div>
-              <div className="kpi"><small>Putere consumată</small><strong>{nr(ora.putere / 1000, 1)} kW</strong></div>
-              <div className={`kpi ${ora.nedeservit > 0 ? "rosu" : ""}`}><small>Trafic nedeservit</small><strong>{ora.nedeservit > 0 ? "da" : "nu"}</strong></div>
+              <div className="kpi"><small><Termen k="repaus">Celule în repaus</Termen></small><strong>{ora.repaus} / {retea.celule.length}</strong></div>
+              <div className="kpi verde"><small><Termen k="economie">Economie în această oră</Termen></small><strong>{nr((1 - ora.putere / ora.ref) * 100, 1)}%</strong></div>
+              <div className="kpi"><small><Termen k="putere" /></small><strong>{nr(ora.putere / 1000, 1)} kW</strong></div>
+              <div className={`kpi ${ora.nedeservit > 0 ? "rosu" : ""}`}><small><Termen k="nedeservit" /></small><strong>{ora.nedeservit > 0 ? "da" : "nu"}</strong></div>
             </div>
           </div>
           <div className="card">
             <h3>Pe toată perioada de test (14 zile)</h3>
             <div className="kpis">
-              <div className="kpi verde"><small>Energie economisită</small><strong>{nr(evaluare.economie, 1)}%</strong></div>
-              <div className="kpi"><small>Trafic nedeservit</small><strong>{nr(evaluare.nedeservit, 3)}%</strong></div>
-              <div className="kpi"><small>Celule-oră în repaus</small><strong>{nr(evaluare.celuleRepaus, 0)}%</strong></div>
-              <div className="kpi"><small>Energie consumată</small><strong>{nr(evaluare.energieKWh / 1000, 1)} MWh</strong></div>
+              <div className="kpi verde"><small><Termen k="economie" /></small><strong>{nr(evaluare.economie, 1)}%</strong></div>
+              <div className="kpi"><small><Termen k="nedeservit" /></small><strong>{nr(evaluare.nedeservit, 3)}%</strong></div>
+              <div className="kpi"><small><Termen k="celule_ora" /></small><strong>{nr(evaluare.celuleRepaus, 0)}%</strong></div>
+              <div className="kpi"><small><Termen k="energie" /></small><strong>{nr(evaluare.energieKWh / 1000, 1)} MWh</strong></div>
             </div>
           </div>
           {cel && (
@@ -141,7 +143,7 @@ export default function Harta() {
                 <tr><td>Încărcare reală</td><td className="num">{nr(serii.real[cel.i][t] * 100, 1)}%</td></tr>
                 <tr><td style={{ color: CULORI_MODEL.gnn }}>Încărcare prezisă (GNN)</td><td className="num">{nr(serii.predictii.gnn[cel.i][t] * 100, 1)}%</td></tr>
                 <tr><td>Stare</td><td className="num">{repaus[cel.i][t] ? "repaus" : "activă"}</td></tr>
-                <tr><td>Celula de acoperire</td><td className="num">{cel.grup + 1}</td></tr>
+                <tr><td><Termen k="acoperire">Celula de acoperire</Termen></td><td className="num">{cel.grup + 1}</td></tr>
               </tbody></table>
             </div>
           )}

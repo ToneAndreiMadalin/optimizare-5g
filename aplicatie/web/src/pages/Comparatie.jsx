@@ -1,4 +1,5 @@
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import Termen, { TERMEN_STRATEGIE } from "../Termen.jsx";
 import { CULORI_MODEL, NUME_MODEL, NUME_STRATEGIE, useDate, useIngust, nr } from "../data.js";
 
 const CULORI_STRATEGIE = { reactiv: "#9a9a9a", arima: CULORI_MODEL.arima, lstm: CULORI_MODEL.lstm, gnn: CULORI_MODEL.gnn, oracol: "#1a1a1a" };
@@ -25,10 +26,10 @@ export default function Comparatie() {
         <div className="card">
           <h3>Modele de predicție</h3>
           <div className="tabel-scroll"><table>
-            <thead><tr><th>Model</th><th style={{ textAlign: "right" }}>MAE</th><th style={{ textAlign: "right" }}>RMSE</th><th style={{ textAlign: "right" }}>MAE noaptea</th></tr></thead>
+            <thead><tr><th>Model</th><th style={{ textAlign: "right" }}><Termen k="mae" /></th><th style={{ textAlign: "right" }}><Termen k="rmse" /></th><th style={{ textAlign: "right" }}><Termen k="mae_noapte" /></th></tr></thead>
             <tbody>{modele.map(([m, v]) => (
               <tr key={m} className={v.MAE === minMae ? "bun" : ""}>
-                <td style={{ color: CULORI_MODEL[m] }}>{NUME_MODEL[m]}</td>
+                <td style={{ color: CULORI_MODEL[m] }}><Termen k={m}>{NUME_MODEL[m]}</Termen></td>
                 <td className="num">{nr(v.MAE, 2)}</td><td className="num">{nr(v.RMSE, 2)}</td><td className="num">{nr(v.MAE_noapte, 2)}</td>
               </tr>))}
             </tbody>
@@ -38,12 +39,12 @@ export default function Comparatie() {
         <div className="card">
           <h3>Strategii de oprire a celulelor</h3>
           <div className="tabel-scroll"><table>
-            <thead><tr><th>Strategie</th><th style={{ textAlign: "right" }}>Prag</th><th style={{ textAlign: "right" }}>Economie</th><th style={{ textAlign: "right" }}>Nedeservit</th><th style={{ textAlign: "right" }}>Comutări</th></tr></thead>
+            <thead><tr><th>Strategie</th><th style={{ textAlign: "right" }}><Termen k="prag">Prag</Termen></th><th style={{ textAlign: "right" }}><Termen k="economie">Economie</Termen></th><th style={{ textAlign: "right" }}><Termen k="nedeservit">Nedeservit</Termen></th><th style={{ textAlign: "right" }}><Termen k="comutari" /></th></tr></thead>
             <tbody>{strategii.map((s) => {
               const v = rezultate.strategii[s];
               return (
                 <tr key={s}>
-                  <td>{NUME_STRATEGIE[s]}</td>
+                  <td><Termen k={TERMEN_STRATEGIE[s]}>{NUME_STRATEGIE[s]}</Termen></td>
                   <td className="num">{v.prag != null ? `${nr(v.prag * 100, 0)}%` : "–"}</td>
                   <td className="num">{nr(v.test.economie, 1)}%</td>
                   <td className="num">{nr(v.test.nedeservit, 3)}%</td>

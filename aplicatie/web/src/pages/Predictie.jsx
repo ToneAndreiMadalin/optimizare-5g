@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Brush, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import Termen from "../Termen.jsx";
 import { CULORI_MODEL, NUME_MODEL, eticheta, useDate, useIngust, nr } from "../data.js";
 
 const MODELE = ["naiv", "medie", "arima", "lstm", "gnn"];
@@ -73,11 +74,11 @@ export default function Predictie() {
       <div className="card" style={{ marginTop: 16 }}>
         <h3>Erorile modelelor pentru selecția curentă</h3>
         <table>
-          <thead><tr><th>Model</th><th style={{ textAlign: "right" }}>MAE</th><th style={{ textAlign: "right" }}>RMSE</th></tr></thead>
+          <thead><tr><th>Model</th><th style={{ textAlign: "right" }}><Termen k="mae" /></th><th style={{ textAlign: "right" }}><Termen k="rmse" /></th></tr></thead>
           <tbody>
             {erori.map((e) => (
               <tr key={e.m} className={e.mae === minim ? "bun" : ""}>
-                <td style={{ color: CULORI_MODEL[e.m] }}>{NUME_MODEL[e.m]}</td>
+                <td style={{ color: CULORI_MODEL[e.m] }}><Termen k={e.m}>{NUME_MODEL[e.m]}</Termen></td>
                 <td className="num">{nr(e.mae, 2)}</td><td className="num">{nr(e.rmse, 2)}</td>
               </tr>
             ))}

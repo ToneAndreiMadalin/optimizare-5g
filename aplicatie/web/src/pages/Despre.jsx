@@ -1,4 +1,5 @@
 import { NUME_MODEL, useDate } from "../data.js";
+import { Glosar } from "../Termen.jsx";
 
 function descarca(nume, text) {
   const a = document.createElement("a");
@@ -55,6 +56,12 @@ export default function Despre() {
         test pe 8–21 decembrie 2013. Strategiile de decizie: prag aplicat pe ultima valoare observată, prag aplicat pe predicții
         și un agent de învățare prin recompensă (Deep Q-Network).
       </p>
+      <h3>Glosar</h3>
+      <p>
+        Termenii subliniați cu linie punctată din aplicație au o explicație scurtă, care apare când țineți mouse-ul deasupra lor
+        sau când îi atingeți pe telefon. Aceleași explicații sunt adunate mai jos.
+      </p>
+      <Glosar />
       <h3>Export</h3>
       <div className="rand">
         <button className="buton" onClick={csvSerii}>Predicțiile pe perioada de test (CSV)</button>

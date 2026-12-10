@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import Termen, { GLOSAR, TERMEN_STRATEGIE } from "../Termen.jsx";
 import { NUME_STRATEGIE, eticheta, useDate, nr } from "../data.js";
 import { decizii, stareAnterioara } from "../lib/strategii.js";
 import { evalueaza } from "../lib/simulare.js";
@@ -56,7 +57,8 @@ export default function Simulator() {
             <select value={estimator} onChange={(e) => setEstimator(e.target.value)}>
               {ESTIMATORI.map((s) => <option key={s} value={s}>{NUME_STRATEGIE[s]}</option>)}
             </select>
-            <span style={{ marginTop: 10 }}>Pragul de oprire: <b>{nr(prag * 100, 0)}%</b> din capacitate</span>
+            <p className="nota" style={{ margin: 0 }}>{GLOSAR[TERMEN_STRATEGIE[estimator]][1]}</p>
+            <span style={{ marginTop: 10 }}><Termen k="prag">Pragul de oprire</Termen>: <b>{nr(prag * 100, 0)}%</b> din capacitate</span>
             <input type="range" min={0.02} max={0.6} step={0.02} value={prag} onChange={(e) => setPrag(+e.target.value)} />
             <button className="buton" onClick={() => setPrag(rezultate.strategii[estimator].prag)}>
               Pragul ales pe validare ({nr(rezultate.strategii[estimator].prag * 100, 0)}%)
@@ -65,10 +67,10 @@ export default function Simulator() {
           <div className="card">
             <h3>Rezultat (14 zile)</h3>
             <div className="kpis">
-              <div className="kpi verde"><small>Energie economisită</small><strong>{nr(ev.economie, 1)}%</strong></div>
-              <div className={`kpi ${ev.nedeservit > 0.1 ? "rosu" : ""}`}><small>Trafic nedeservit</small><strong>{nr(ev.nedeservit, 3)}%</strong></div>
-              <div className="kpi"><small>Ore cu congestie</small><strong>{nr(ev.oreCongestie)}</strong></div>
-              <div className="kpi"><small>Comutări</small><strong>{nr(ev.comutari)}</strong></div>
+              <div className="kpi verde"><small><Termen k="economie" /></small><strong>{nr(ev.economie, 1)}%</strong></div>
+              <div className={`kpi ${ev.nedeservit > 0.1 ? "rosu" : ""}`}><small><Termen k="nedeservit" /></small><strong>{nr(ev.nedeservit, 3)}%</strong></div>
+              <div className="kpi"><small><Termen k="congestie" /></small><strong>{nr(ev.oreCongestie)}</strong></div>
+              <div className="kpi"><small><Termen k="comutari" /></small><strong>{nr(ev.comutari)}</strong></div>
             </div>
             <p className="nota">Pentru comparație, agentul RL (DQN): economie {nr(rl.economie, 1)}%, trafic nedeservit {nr(rl.nedeservit, 3)}%.</p>
           </div>
