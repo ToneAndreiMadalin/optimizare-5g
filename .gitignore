@@ -1,0 +1,25 @@
+# Sablon pentru repository-ul PUBLIC (cel de pe contul lui Andrei, pentru GitHub Pages):
+# copiati proiectul fara istoric git si redenumiti acest fisier in .gitignore.
+# --- privat: NU se publica ---------------------------------------------------
+# textul lucrarii si documentele (publicarea inainte de predare ar aparea la verificarea antiplagiat)
+lucrare/
+explicatii/
+propunere/
+STRUCTURA.md
+CLAUDE.md
+# documentele primite de la profesor (contin date ale altor studenti)
+documente-profesor/
+
+# --- date si rezultate mari (se regenereaza cu scripturile din aplicatie/pipeline) ---
+aplicatie/date/
+aplicatie/rezultate/
+aplicatie/rezultate_proba/
+
+# --- medii si fisiere generate ---------------------------------------------
+.venv/
+__pycache__/
+node_modules/
+aplicatie/web/dist/
+*.log
+.DS_Store
+~$*

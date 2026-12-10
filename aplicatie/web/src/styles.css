@@ -1,0 +1,66 @@
+:root {
+  --ink: #1a1a1a; --muted: #5c6670; --line: #dde3e9; --soft: #f4f7fa; --bg: #ffffff;
+  --acc: #1f5f99; --acc-soft: #e8f0f8; --red: #c0392b; --teal: #1f7f73;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--ink); background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.bara { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 12px 24px; border-bottom: 1px solid var(--line); background: #fff; position: sticky; top: 0; z-index: 1000; }
+.titlu { display: flex; align-items: center; gap: 12px; }
+.titlu h1 { font-size: 18px; margin: 0; }
+.titlu p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.logo { width: 38px; height: 38px; border-radius: 9px; background: var(--acc); color: #fff; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; font-size: 15px; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
+nav button { border: 0; background: none; padding: 8px 14px; border-radius: 8px; font: inherit; font-size: 14px;
+  color: var(--muted); cursor: pointer; }
+nav button:hover { background: var(--soft); color: var(--ink); }
+nav button.activ { background: var(--acc-soft); color: var(--acc); font-weight: 600; }
+main { flex: 1; padding: 20px 24px 32px; max-width: 1400px; width: 100%; margin: 0 auto; }
+.mesaj { padding: 40px; text-align: center; color: var(--muted); }
+.mesaj.eroare { color: var(--red); }
+
+h2 { font-size: 20px; margin: 0 0 4px; }
+.intro { color: var(--muted); margin: 0 0 16px; font-size: 14px; max-width: 900px; line-height: 1.5; }
+.card { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 16px; }
+.card h3 { margin: 0 0 10px; font-size: 15px; }
+.grila-harta { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
+.grila-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 960px) { .grila-harta, .grila-2 { grid-template-columns: 1fr; } }
+.harta { height: 600px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.coloana { display: flex; flex-direction: column; gap: 12px; }
+
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kpi { background: var(--soft); border-radius: 10px; padding: 10px 12px; }
+.kpi small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+.kpi strong { font-size: 22px; }
+.kpi.verde strong { color: var(--teal); }
+.kpi.rosu strong { color: var(--red); }
+
+.control { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.control b { color: var(--ink); }
+.control select, .control input[type=range] { width: 100%; }
+select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+.rand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.buton { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 12px; font: inherit;
+  font-size: 13px; cursor: pointer; }
+.buton:hover { background: var(--soft); }
+.buton.principal { background: var(--acc); color: #fff; border-color: var(--acc); }
+
+.legenda { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); align-items: center; }
+.legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+.scala { display: inline-flex; }
+.scala i { width: 16px; border-radius: 0; margin: 0; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+  border-bottom: 2px solid var(--line); padding: 8px; }
+td { border-bottom: 1px solid var(--line); padding: 8px; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+tr.bun td { background: #eef7f4; font-weight: 600; }
+.nota { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+.text p { line-height: 1.6; font-size: 14px; max-width: 900px; }
+.text h3 { margin-top: 22px; }

@@ -1,0 +1,151 @@
+import { useEffect, useMemo, useState } from "react";
+import { MapContainer, Rectangle, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
+import { CULORI_MODEL, NUME_STRATEGIE, SCALA_INCARCARE, culoareIncarcare, eticheta, useDate, nr } from "../data.js";
+import { decizii, stareAnterioara } from "../lib/strategii.js";
+import { evalueaza } from "../lib/simulare.js";
+
+// de la acest nivel de zoom, fiecare celula se imparte in cele 4 patrate ale grilei Telecom Italia (~235 m)
+const ZOOM_PATRATE = 14;
+
+function UrmaresteZoom({ onZoom }) {
+  const map = useMapEvents({ zoomend: () => onZoom(map.getZoom()) });
+  return null;
+}
+
+export default function Harta() {
+  const { retea, serii, rezultate, patrate } = useDate();
+  const [zoom, setZoom] = useState(13);
+  const detaliat = zoom >= ZOOM_PATRATE;
+  const [strategie, setStrategie] = useState("arima");
+  const [t, setT] = useState(28);          // luni, 9 decembrie, ora 04:00
+  const [ruleaza, setRuleaza] = useState(false);
+  const [selectata, setSelectata] = useState(null);
+  const T = retea.ore;
+
+  const repaus = useMemo(() => decizii(strategie, retea, serii, rezultate), [strategie, retea, serii, rezultate]);
+  const evaluare = useMemo(() => evalueaza(serii.real, repaus, retea.celule.map((c) => c.grup), retea,
+    stareAnterioara(strategie, retea, serii, rezultate)), [repaus, strategie, serii, retea, rezultate]);
+
+  useEffect(() => {
+    if (!ruleaza) return undefined;
+    const id = setInterval(() => setT((x) => (x + 1) % T), 350);
+    return () => clearInterval(id);
+  }, [ruleaza, T]);
+
+  const ora = evaluare.ore[t];
+  const centru = [(retea.limite[0][0] + retea.limite[1][0]) / 2, (retea.limite[0][1] + retea.limite[1][1]) / 2];
+  const cel = selectata != null ? retea.celule[selectata] : null;
+
+  return (
+    <>
+      <h2>Harta rețelei</h2>
+      <p className="intro">
+        Zona studiată din Milano (aproximativ 7 × 7 km) este acoperită de {retea.celule.length} celule de capacitate 5G, care pot fi
+        oprite, și de {retea.grupuri.length} celule de acoperire, mereu active (chenarele punctate). Culoarea arată încărcarea fiecărei
+        celule în ora selectată; celulele gri sunt în repaus, iar traficul lor este preluat de celula de acoperire.
+      </p>
+      <div className="grila-harta">
+        <div>
+          <div className="harta">
+            <MapContainer center={centru} zoom={13} style={{ height: "100%" }} scrollWheelZoom={false}>
+              <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+              <UrmaresteZoom onZoom={setZoom} />
+              {detaliat && patrate.patrate.map((p, k) => {
+                // fata de un sfert din capacitatea celulei; rosul (peste capacitate) se foloseste doar pentru celula intreaga
+                const r = patrate.incarcare[k][t] / 1000;
+                const off = repaus[p.celula][t];
+                const totalCelula = patrate.incarcare.slice(p.celula * 4, p.celula * 4 + 4).reduce((s, v) => s + v[t], 0);
+                return (
+                  <Rectangle key={`p${p.id}`} bounds={p.limite} eventHandlers={{ click: () => setSelectata(p.celula) }}
+                    pathOptions={{ color: "#ffffff", weight: 0.4, fillColor: off ? "#b9c2cb" : culoareIncarcare(Math.min(r, 0.999)), fillOpacity: off ? 0.75 : 0.72 }}>
+                    <Tooltip sticky>
+                      Pătratul {p.id} (celula {p.celula + 1}): {totalCelula > 0 ? nr((patrate.incarcare[k][t] / totalCelula) * 100, 0) : 0}% din
+                      traficul celulei{off ? " · celula e în repaus" : ""}
+                    </Tooltip>
+                  </Rectangle>
+                );
+              })}
+              {retea.celule.map((c) => {
+                const r = serii.real[c.i][t];
+                const off = repaus[c.i][t];
+                return (
+                  <Rectangle key={c.i} bounds={c.limite} eventHandlers={{ click: () => setSelectata(c.i) }}
+                    interactive={!detaliat}
+                    pathOptions={{ color: c.i === selectata ? "#1a1a1a" : "#ffffff", weight: c.i === selectata ? 2.5 : detaliat ? 1.6 : 0.6,
+                      fill: !detaliat, fillColor: off ? "#b9c2cb" : culoareIncarcare(r), fillOpacity: off ? 0.75 : 0.72 }}>
+                    <Tooltip sticky>Celula {c.i + 1}: încărcare {nr(r * 100, 1)}%{off ? " · în repaus" : ""}</Tooltip>
+                  </Rectangle>
+                );
+              })}
+              {retea.grupuri.map((g) => (
+                <Rectangle key={`g${g.g}`} bounds={g.limite} interactive={false}
+                  pathOptions={{ color: "#1f5f99", weight: 2, dashArray: "6 6", fill: false }} />
+              ))}
+            </MapContainer>
+          </div>
+          <div className="card" style={{ marginTop: 12 }}>
+            <div className="rand">
+              <button className="buton principal" onClick={() => setRuleaza(!ruleaza)}>{ruleaza ? "Pauză" : "Redă ziua"}</button>
+              <b style={{ minWidth: 150 }}>{eticheta(retea, t)}</b>
+              <input type="range" min={0} max={T - 1} value={t} onChange={(e) => setT(+e.target.value)} style={{ flex: 1 }} />
+            </div>
+            <div className="legenda" style={{ marginTop: 8 }}>
+              <span>încărcare 0%</span>
+              <span className="scala">{SCALA_INCARCARE.map((c) => <i key={c} style={{ background: c }} />)}</span>
+              <span>100%</span>
+              <span><i style={{ background: "#c0392b" }} />peste capacitate</span>
+              <span><i style={{ background: "#b9c2cb" }} />celulă în repaus</span>
+              <span><i style={{ border: "2px dashed #1f5f99" }} />celulă de acoperire</span>
+            </div>
+            <p className="nota" style={{ marginTop: 6 }}>
+              {detaliat
+                ? "Vedere detaliată: fiecare celulă (chenar alb) e împărțită în cele 4 pătrate ale grilei Telecom Italia, de aproximativ 235 m, colorate după traficul propriu, raportat la un sfert din capacitatea celulei. Depășirea capacității (roșu) și deciziile de oprire rămân la nivelul celulei."
+                : "Măriți harta (+) pentru a vedea cele 4 pătrate de aproximativ 235 m din fiecare celulă."}
+            </p>
+          </div>
+        </div>
+
+        <div className="coloana">
+          <div className="card control">
+            <span>Strategia de oprire a celulelor</span>
+            <select value={strategie} onChange={(e) => setStrategie(e.target.value)}>
+              {["mereu_pornit", "reactiv", "arima", "lstm", "gnn", "rl", "oracol"].map((s) => (
+                <option key={s} value={s}>{NUME_STRATEGIE[s]}</option>
+              ))}
+            </select>
+          </div>
+          <div className="card">
+            <h3>În ora selectată</h3>
+            <div className="kpis">
+              <div className="kpi"><small>Celule în repaus</small><strong>{ora.repaus} / {retea.celule.length}</strong></div>
+              <div className="kpi verde"><small>Economie în această oră</small><strong>{nr((1 - ora.putere / ora.ref) * 100, 1)}%</strong></div>
+              <div className="kpi"><small>Putere consumată</small><strong>{nr(ora.putere / 1000, 1)} kW</strong></div>
+              <div className={`kpi ${ora.nedeservit > 0 ? "rosu" : ""}`}><small>Trafic nedeservit</small><strong>{ora.nedeservit > 0 ? "da" : "nu"}</strong></div>
+            </div>
+          </div>
+          <div className="card">
+            <h3>Pe toată perioada de test (14 zile)</h3>
+            <div className="kpis">
+              <div className="kpi verde"><small>Energie economisită</small><strong>{nr(evaluare.economie, 1)}%</strong></div>
+              <div className="kpi"><small>Trafic nedeservit</small><strong>{nr(evaluare.nedeservit, 3)}%</strong></div>
+              <div className="kpi"><small>Celule-oră în repaus</small><strong>{nr(evaluare.celuleRepaus, 0)}%</strong></div>
+              <div className="kpi"><small>Energie consumată</small><strong>{nr(evaluare.energieKWh / 1000, 1)} MWh</strong></div>
+            </div>
+          </div>
+          {cel && (
+            <div className="card">
+              <h3>Celula {cel.i + 1}</h3>
+              <table><tbody>
+                <tr><td>Încărcare reală</td><td className="num">{nr(serii.real[cel.i][t] * 100, 1)}%</td></tr>
+                <tr><td style={{ color: CULORI_MODEL.gnn }}>Încărcare prezisă (GNN)</td><td className="num">{nr(serii.predictii.gnn[cel.i][t] * 100, 1)}%</td></tr>
+                <tr><td>Stare</td><td className="num">{repaus[cel.i][t] ? "repaus" : "activă"}</td></tr>
+                <tr><td>Celula de acoperire</td><td className="num">{cel.grup + 1}</td></tr>
+              </tbody></table>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
