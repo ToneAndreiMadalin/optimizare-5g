@@ -1,6 +1,6 @@
 # Optimizarea rețelelor de telecomunicații 5G prin învățare automată
 
-Partea practică a unei lucrări de licență: predicția traficului dintr-o rețea 5G (ARIMA, LSTM, rețea neuronală pe grafuri T-GCN) și oprirea inteligentă a stațiilor de bază slab încărcate (strategii cu prag și un agent Deep Q-Network), pe date reale de trafic din Milano. Rezultatele pot fi explorate într-o aplicație web interactivă.
+Partea practică a unei lucrări de licență: predicția traficului dintr-o rețea 5G (ARIMA, LSTM, rețea neuronală pe grafuri T-GCN) și oprirea inteligentă a stațiilor de bază slab încărcate (strategii cu prag și un agent Deep Q-Network), pe date reale de trafic din Milano. Rezultatele pot fi explorate într-o aplicație web interactivă: **https://toneandreimadalin.github.io/optimizare-5g/**
 
 - `aplicatie/pipeline/` — prelucrarea datelor, modelele, simularea rețelei și experimentele (Python, PyTorch, statsmodels, Gymnasium)
 - `aplicatie/web/` — aplicația web (React, Vite, Leaflet, Recharts)
