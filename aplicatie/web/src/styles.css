@@ -39,6 +39,7 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .glosar { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px 24px; max-width: 1100px; margin: 0; }
 .glosar dt { font-weight: 600; font-size: 14px; }
 .glosar dd { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.marcaj-selectie { display: inline-block; width: 12px; height: 12px; border: 3px solid #e67e22; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
 .tabel-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 /* telefon */
 @media (max-width: 600px) {

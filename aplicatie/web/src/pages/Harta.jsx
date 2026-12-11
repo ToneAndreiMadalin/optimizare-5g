@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import L from "leaflet";
 import { MapContainer, Rectangle, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
 import Termen, { GLOSAR, TERMEN_STRATEGIE } from "../Termen.jsx";
 import { CULORI_MODEL, NUME_STRATEGIE, SCALA_INCARCARE, culoareIncarcare, eticheta, useDate, useIngust, nr } from "../data.js";
@@ -8,8 +9,9 @@ import { evalueaza } from "../lib/simulare.js";
 // de la acest nivel de zoom, fiecare celula se imparte in cele 4 patrate ale grilei Telecom Italia (~235 m)
 const ZOOM_PATRATE = 14;
 
-function UrmaresteZoom({ onZoom }) {
-  const map = useMapEvents({ zoomend: () => onZoom(map.getZoom()) });
+// zoomul hartii + clic pe harta in afara celulelor (deselecteaza celula)
+function UrmaresteHarta({ onZoom, onClicGol }) {
+  const map = useMapEvents({ zoomend: () => onZoom(map.getZoom()), click: onClicGol });
   return null;
 }
 
@@ -37,6 +39,13 @@ export default function Harta() {
   const ingust = useIngust();
   const centru = [(retea.limite[0][0] + retea.limite[1][0]) / 2, (retea.limite[0][1] + retea.limite[1][1]) / 2];
   const cel = selectata != null ? retea.celule[selectata] : null;
+  // clic pe celula: o selecteaza; al doilea clic pe aceeasi celula o deselecteaza
+  const alege = (e, i) => { L.DomEvent.stopPropagation(e); setSelectata((s) => (s === i ? null : i)); };
+  useEffect(() => {
+    const esc = (e) => e.key === "Escape" && setSelectata(null);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, []);
 
   return (
     <>
@@ -52,14 +61,14 @@ export default function Harta() {
             <MapContainer center={centru} zoom={ingust ? 12 : 13} style={{ height: "100%" }} scrollWheelZoom={false}>
               <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-              <UrmaresteZoom onZoom={setZoom} />
+              <UrmaresteHarta onZoom={setZoom} onClicGol={() => setSelectata(null)} />
               {detaliat && patrate.patrate.map((p, k) => {
                 // fata de un sfert din capacitatea celulei; rosul (peste capacitate) se foloseste doar pentru celula intreaga
                 const r = patrate.incarcare[k][t] / 1000;
                 const off = repaus[p.celula][t];
                 const totalCelula = patrate.incarcare.slice(p.celula * 4, p.celula * 4 + 4).reduce((s, v) => s + v[t], 0);
                 return (
-                  <Rectangle key={`p${p.id}`} bounds={p.limite} eventHandlers={{ click: () => setSelectata(p.celula) }}
+                  <Rectangle key={`p${p.id}`} bounds={p.limite} eventHandlers={{ click: (e) => alege(e, p.celula) }}
                     pathOptions={{ color: "#ffffff", weight: 0.4, fillColor: off ? "#b9c2cb" : culoareIncarcare(Math.min(r, 0.999)), fillOpacity: off ? 0.75 : 0.72 }}>
                     <Tooltip sticky>
                       Pătratul {p.id} (celula {p.celula + 1}): {totalCelula > 0 ? nr((patrate.incarcare[k][t] / totalCelula) * 100, 0) : 0}% din
@@ -72,9 +81,9 @@ export default function Harta() {
                 const r = serii.real[c.i][t];
                 const off = repaus[c.i][t];
                 return (
-                  <Rectangle key={c.i} bounds={c.limite} eventHandlers={{ click: () => setSelectata(c.i) }}
+                  <Rectangle key={c.i} bounds={c.limite} eventHandlers={{ click: (e) => alege(e, c.i) }}
                     interactive={!detaliat}
-                    pathOptions={{ color: c.i === selectata ? "#1a1a1a" : "#ffffff", weight: c.i === selectata ? 2.5 : detaliat ? 1.6 : 0.6,
+                    pathOptions={{ color: "#ffffff", weight: detaliat ? 1.6 : 0.6,
                       fill: !detaliat, fillColor: off ? "#b9c2cb" : culoareIncarcare(r), fillOpacity: off ? 0.75 : 0.72 }}>
                     <Tooltip sticky>Celula {c.i + 1}: încărcare {nr(r * 100, 1)}%{off ? " · în repaus" : ""}</Tooltip>
                   </Rectangle>
@@ -84,6 +93,13 @@ export default function Harta() {
                 <Rectangle key={`g${g.g}`} bounds={g.limite} interactive={false}
                   pathOptions={{ color: "#1f5f99", weight: 2, dashArray: "6 6", fill: false }} />
               ))}
+              {cel && (
+                // celula selectata: contur portocaliu gros, cu margine alba, desenat peste toate straturile
+                <>
+                  <Rectangle bounds={cel.limite} interactive={false} pathOptions={{ color: "#ffffff", weight: 7, fill: false }} />
+                  <Rectangle bounds={cel.limite} interactive={false} pathOptions={{ color: "#e67e22", weight: 4, fill: false }} />
+                </>
+              )}
             </MapContainer>
           </div>
           <div className="card" style={{ marginTop: 12 }}>
@@ -138,7 +154,10 @@ export default function Harta() {
           </div>
           {cel && (
             <div className="card">
-              <h3>Celula {cel.i + 1}</h3>
+              <div className="rand" style={{ justifyContent: "space-between", marginBottom: 10 }}>
+                <h3 style={{ margin: 0 }}><span className="marcaj-selectie" />Celula {cel.i + 1}</h3>
+                <button className="buton" onClick={() => setSelectata(null)} aria-label="Deselectează celula">✕</button>
+              </div>
               <table><tbody>
                 <tr><td>Încărcare reală</td><td className="num">{nr(serii.real[cel.i][t] * 100, 1)}%</td></tr>
                 <tr><td style={{ color: CULORI_MODEL.gnn }}>Încărcare prezisă (GNN)</td><td className="num">{nr(serii.predictii.gnn[cel.i][t] * 100, 1)}%</td></tr>
